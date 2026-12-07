@@ -37,9 +37,16 @@ add_library( ${PROJECT_NAME}_compiler_options INTERFACE )
 set_custom_compiler_options( ${PROJECT_NAME}_compiler_options )
 
 # Compiler warning interface pseudo target
-include( CustomCompilerWarnings )
-add_library( ${PROJECT_NAME}_compiler_warnings INTERFACE )
-set_custom_compiler_warnings( ${PROJECT_NAME}_compiler_warnings )
+option(
+    BYTETRACK_ENABLE_WARNINGS
+    "Enable compiler warnings for ByteTrack"
+    ON
+)
+if(BYTETRACK_ENABLE_WARNINGS)
+    include(CustomCompilerWarnings)
+    add_library(${PROJECT_NAME}_compiler_warnings INTERFACE)
+    set_custom_compiler_warnings(${PROJECT_NAME}_compiler_warnings)
+endif()
 
 # > Library soures
 add_subdirectory( src )
@@ -59,18 +66,26 @@ add_subdirectory( src )
 #   sets {PROJECT_NAME}_exported_targets name that
 #   can be referenced for writing a file with the
 #   targets
- install(
-     TARGETS
- 		 bytetrack
-         ${PROJECT_NAME}_compiler_options 
-         ${PROJECT_NAME}_compiler_warnings
-     EXPORT
-         ${PROJECT_NAME}_exported_targets
-     LIBRARY DESTINATION
-         lib
-     ARCHIVE DESTINATION
-         lib
- )
+ set(BYTETRACK_INSTALL_TARGETS
+    bytetrack
+    ${PROJECT_NAME}_compiler_options
+)
+
+if(BYTETRACK_ENABLE_WARNINGS)
+    list(APPEND BYTETRACK_INSTALL_TARGETS
+         ${PROJECT_NAME}_compiler_warnings)
+endif()
+
+install(
+    TARGETS
+        ${BYTETRACK_INSTALL_TARGETS}
+    EXPORT
+        ${PROJECT_NAME}_exported_targets
+    LIBRARY DESTINATION
+        lib
+    ARCHIVE DESTINATION
+        lib
+)
 
 # > Write targets into {PROJECT_NAME}Targets.cmake file
 #   file will be located in <INSTALL_DIRECTORY>/<PROJECT_NAME>
@@ -118,4 +133,3 @@ write_basic_package_version_file(
 #file(GLOB My_Source_Files ${PROJECT_SOURCE_DIR}/src/*.cpp)
 
 #add_definitions(-O2 -pthread)
-
