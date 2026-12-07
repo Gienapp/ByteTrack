@@ -29,8 +29,15 @@ target_link_libraries(
     bytetrack
     PRIVATE
     ${PROJECT_NAME}_compiler_options
-    ${PROJECT_NAME}_compiler_warnings
     PUBLIC
     Eigen3::Eigen
     ${OpenCV_LIBS}
 )
+
+if(BYTETRACK_ENABLE_WARNINGS)
+    target_link_libraries(
+        bytetrack
+        PRIVATE
+        ${PROJECT_NAME}_compiler_warnings
+    )
+endif()
